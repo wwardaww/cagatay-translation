@@ -17,6 +17,10 @@
   <img src="https://img.shields.io/badge/Runtime-Zero%20Backend-2f7a4b?style=for-the-badge" alt="Zero Backend" />
 </p>
 
+<p align="center">
+  <img src="./assets/demo.gif" width="880" alt="Türkçe → Çağatayca canlı çeviri, renkli biçimbirim çözümleme, Heceleri sırala ve Kelime kelime kartları" />
+</p>
+
 ---
 
 ## Öne Çıkan Özellikler / Key Features
