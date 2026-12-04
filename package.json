@@ -1,0 +1,55 @@
+{
+  "name": "@cagatay-sama/translator",
+  "version": "1.0.0",
+  "description": "Open-source Modern Turkish to Classical Chagatai Turkic morphological translator, 10,489-entry scholarly lexicon engine, and BiDi-safe Arabic-Persian script React component.",
+  "type": "module",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wwardaww/cagatay-translation.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wwardaww/cagatay-translation/issues"
+  },
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./styles.css": "./src/styles/translator.css"
+  },
+  "files": [
+    "src",
+    "data",
+    "docs",
+    "assets",
+    "README.md",
+    "CONTRIBUTING.md",
+    "AGENTS.md",
+    "LICENSE",
+    "DATA-LICENSE.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "keywords": [
+    "chagatai",
+    "cagatayca",
+    "turkic",
+    "turkish",
+    "translator",
+    "morphology",
+    "lexicon",
+    "dictionary",
+    "react",
+    "typescript"
+  ]
+}
