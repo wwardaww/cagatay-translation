@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/Lexicon-10%2C489%20Entries-0b9396?style=for-the-badge" alt="Lexicon: 10,489 Entries" />
   <img src="https://img.shields.io/badge/TypeScript-Strict%20(0%20any)-3178c6?style=for-the-badge" alt="TypeScript Strict" />
   <img src="https://img.shields.io/badge/Runtime-Zero%20Backend-2f7a4b?style=for-the-badge" alt="Zero Backend" />
+  <a href="https://github.com/sponsors/wwardaww"><img src="https://img.shields.io/badge/Sponsor-wwardaww-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" /></a>
 </p>
 
 <p align="center">
@@ -145,3 +146,15 @@ Bu sözlük ve çeviri motoru, yüzyıllar boyunca Çağatay Türkçesini yaşat
 
 - **Yazılım Kodu (`src/`, `tests/`):** [PolyForm Noncommercial License 1.0.0](./LICENSE) (`PolyForm-Noncommercial-1.0.0`)
 - **Sözlük Verisi & Dil Bilgisi (`data/`, `docs/guidelines.md`):** [CC BY-NC-SA 4.0](./DATA-LICENSE.md)
+
+---
+
+## Destek Ol / Support
+
+Çağatay Türkçesini açık kaynak olarak yaşatmak ve yeni Türk dilleri eklemek için projeye **GitHub Sponsors** üzerinden destek olabilirsiniz:
+
+<p align="left">
+  <a href="https://github.com/sponsors/wwardaww">
+    <img src="https://img.shields.io/badge/GitHub%20Sponsors-wwardaww-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors — wwardaww" />
+  </a>
+</p>
