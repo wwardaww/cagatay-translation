@@ -6,8 +6,11 @@
 
 Bu lisans, depodaki aşağıdaki sözlük verileri ve dil bilgisi belgelerini kapsar:
 
-- `data/lexicon-tr-chg.min.json` (10.489 madde, 15.484 Türkçe arama anahtarı)
-- `docs/guidelines.md` (Çağatay Türkçesi ses bilgisi, imlâ ve biçim bilgisi başvuru kılavuzu)
+- `data/lexicon-tr-chg.min.json` (Çağatay Türkçesi sözlüğü — 10.489 madde, 15.484 Türkçe arama anahtarı)
+- `data/lexicon-tr-ota.min.json` (Osmanlı Türkçesi sözlüğü — 17.543 madde, 20.721 Türkçe arama anahtarı)
+- `data/lexicon-tr-otk.min.json` (Göktürkçe / Eski Türkçe sözlüğü — 1.690 madde, 2.114 Türkçe arama anahtarı)
+- `docs/guidelines.md`, `docs/guidelines-tr-ota.md`, `docs/guidelines-tr-otk.md` (Çağatayca, Osmanlıca ve Göktürkçe ses bilgisi, imlâ ve biçim bilgisi başvuru kılavuzları)
+- *Not: Göktürkçe font dosyaları (`Noto Sans Old Turkic`, `Orkun`, `Kylych`) kendi orijinal **SIL Open Font License 1.1 (`OFL-1.1`)** lisanslarına tabidir.*
 
 *(Yazılım kaynak kodu — `src/`, `tests/` — ayrı olarak `LICENSE` dosyasında yer alan **PolyForm Noncommercial License 1.0.0** kapsamında lisanslanmıştır.)*
 

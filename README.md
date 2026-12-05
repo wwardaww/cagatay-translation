@@ -2,17 +2,17 @@
   <img src="./assets/logo.png" width="128" alt="Çağatay-Sama" />
 </p>
 
-<h1 align="center">Çağatay-Sama · Türkçe → Çağatayca Çeviri Motoru</h1>
+<h1 align="center">Çağatay-Sama · Tarihî Türk Dilleri Çeviri Motoru</h1>
 
 <p align="center">
-  <strong>Modern Türkiye Türkçesi → Klasik Çağatay Türkçesi (Arap-Fars Alfabesi + Akademik Latin Okunuş + Biçimbirim Çözümleme)</strong><br/>
-  <em>Open-source, 100% client-side Modern Turkish → Classical Chagatai Turkic (`tr → chg`) morphological translation engine, 10,489-entry scholarly lexicon, and drop-in React component.</em>
+  <strong>Modern Türkiye Türkçesi → Klasik Çağatayca (`tr → chg`) · Osmanlı Türkçesi (`tr → ota`) · Göktürkçe / Orhun Türkçesi (`tr → otk`)</strong><br/>
+  <em>Open-source, 100% client-side Modern Turkish → Classical Chagatai, Ottoman Turkish & Old Turkic (Orkhon Runes) morphological translation engine, scholarly lexicons, and drop-in React component.</em>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-PolyForm%20NC%201.0.0-0e1e2e?style=for-the-badge" alt="License: PolyForm NC 1.0.0" />
   <img src="https://img.shields.io/badge/Data-CC%20BY--NC--SA%204.0-ffc94d?style=for-the-badge" alt="Data: CC BY-NC-SA 4.0" />
-  <img src="https://img.shields.io/badge/Lexicon-10%2C489%20Entries-0b9396?style=for-the-badge" alt="Lexicon: 10,489 Entries" />
+  <img src="https://img.shields.io/badge/Pairs-Chagatai%20%C2%B7%20Ottoman%20%C2%B7%20Old%20Turkic-0b9396?style=for-the-badge" alt="3 Active Language Pairs" />
   <img src="https://img.shields.io/badge/TypeScript-Strict%20(0%20any)-3178c6?style=for-the-badge" alt="TypeScript Strict" />
   <img src="https://img.shields.io/badge/Runtime-Zero%20Backend-2f7a4b?style=for-the-badge" alt="Zero Backend" />
   <a href="https://github.com/sponsors/wwardaww"><img src="https://img.shields.io/badge/Sponsor-wwardaww-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" /></a>
@@ -27,16 +27,20 @@
 ## Öne Çıkan Özellikler / Key Features
 
 - **%100 İstemci Taraflı & Anlık (Zero Backend):** Sunucu veya API anahtarı olmadan tarayıcıda milisaniyeler içinde çalışır; yalnızca `react` ve `react-dom` peer dependency gerektirir (`onnxruntime-web` sesli okuma için isteğe bağlıdır).
-- **10.489 Maddelik Akademik Sözlük (`15.484` Türkçe Anahtar, `6.816` Doğrulanmış Arap-Fars Yazım):** 11 doğrulanmış çağdaş Türkoloji kaynağından derlenmiş, `~300 KB gzip` boyutunda sıkıştırılmış istemci sözlüğü (`data/lexicon-tr-chg.min.json`).
+- **Üç Aktif Tarihî Türk Yazı Dili & Açık Lisanslı Akademik Sözlükler:**
+  - **Türkçe → Çağatayca (`tr → chg`):** `10.489` madde (`15.484` Türkçe anahtar, `~300 KB gzip` — `data/lexicon-tr-chg.min.json`), 11 doğrulanmış çağdaş Türkoloji kaynağı.
+  - **Türkçe → Osmanlıca (`tr → ota`):** `17.543` madde (`20.721` Türkçe anahtar, `526,8 KB gzip` — `data/lexicon-tr-ota.min.json`), kalın/ince `ت/ط`, `س/ص`, `ك/ق`, sağır kef (`ك/ڭ`) ve Oğuz ek çözümleme.
+  - **Türkçe → Göktürkçe (`tr → otk`):** `1.690` madde (`2.114` Türkçe anahtar, `36,8 KB gzip` — `data/lexicon-tr-otk.min.json`), tam Unicode Old Turkic (`U+10C00–U+10C48`) Orhun tamgaları, kalın/ince ünsüz çiftleri, bileşik tamgalar (`𐰦`, `𐰨`, `𐰡`, `𐰪`, `𐰭`, `𐰶`, `𐰸`, `𐰜`, `𐰱`) ve `⁚` (`U+205A`) sözcük ayırıcısı.
 - **Renk Kodlu Biçimbirim (Morpheme) Çözümleme:**
   - `Kök` (`root`), `Zaman eki` (`tense`), `Kişi / İyelik / Hâl / Çoğul eki` (`person`) ve `Bildirme eki` (`copula`) hem Türkçe kaynak metinde hem de ZWJ korumalı Arap-Fars Çağatayca çıktıda eşzamanlı renklendirilir.
   - **Heceleri Sırala (`RTL / LTR` Ruby):** Arap harfli sözcüklerin üzerine sağdan sola hizalı hece okunuşu (`ñiz·di·kel`, `şı·yax`, `ñiz·li·hâ`, `dür·çük·ne`) ekler.
   - **Kelime Kelime Çözümleme Kartları:** Her sözcüğün kök ve eklerini sağdan sola akışta Arap harfli, Latin transkripsiyonlu ve Türkçe açıklamalı kutularla gösterir.
   - **Özel İsim & Ünsüz Yumuşaması Koruması:** Kesme işaretli (`Arda'ya → Ardaġa / آرداغا`, `İstanbul'da → İstanbulda / استانبولدا`) ve büyük harfli özel adları korur; ünsüz yumuşaması geçiren Türkçe kökleri (`tacım → taç + -ım → tācım / تاجیم`, `kitabını → kitāb`) geri çözümler.
-- **Tarayıcı İçi Çevrimdışı Türk Lehçeleri Sesli Okuma (5 Lehçe + Bayrak Seçici):**
-  - **Özbekçe** *(varsayılan)*, **Azerbaycanca**, **Tahmazca**, **Kırım Tatarcası** ve **Uygurca** ses paketleri her birinin kendi vektör bayrağıyla kompakt `[ 🔊 | 🇺🇿 ▾ ]` seçicisinde sunulur.
-  - Her lehçe için Çağatayca çıktıyı ilgili lehçenin ses/yazım sistemine dönüştüren fonetik adaptörler dahildir.
-  - İlk kullanımda kullanıcıya seçilen ses paketinin boyutunu (`~109 MB`, kayıpsız FP32) ve bilgisayara herhangi bir dosya indirilmeden yalnızca tarayıcı önbelleğinde (`Cache API`) çevrimdışı çalışacağını bildiren onay penceresi açılır; indirildikten sonra sunucusuz ve internetsiz okuma yapar.
+- **Tarayıcı İçi Çevrimdışı Türk Lehçeleri Sesli Okuma (3 Dil Grubu · 14 Lehçe + Öz Vektör Bayraklar):**
+  - **Çağatayca grubu (`tr → chg`):** **Özbekçe** *(varsayılan)*, **Azerbaycanca**, **Tahmazca**, **Kırım Tatarcası**, **Uygurca**.
+  - **Osmanlıca grubu (`tr → ota`):** **Türkçe** *(varsayılan — Piper DFKI `60,3 MB` · 22 kHz)*, **Azerbaycanca**, **Tebriz Türkçesi** *(Güney Azerbaycan bayrağı)*, **Gagauzca**, **Türkmence**, **Kırım Tatarcası**.
+  - **Göktürkçe grubu (`tr → otk`):** **Türkçe** *(varsayılan — Piper DFKI `60,3 MB`)*, **Altayca**, **Hakasça**, **Saha / Yakutça**, **Kırgızca**, **Kazakça**, **Özbekçe**, **Uygurca**.
+  - Her lehçe için kendi fonetik/yazım adaptörü dahildir; ilk kullanımda onay penceresiyle paketin yalnızca tarayıcı önbelleğine (`Cache API`) indirileceği bildirilir ve sonrasında tamamen çevrimdışı çalışır.
   - İsteğe bağlı `onSpeak` kancasıyla haricî TTS motorlarına da bağlanabilir.
 
 ---
@@ -66,18 +70,21 @@ export function TranslatorPage() {
 import {
   loadCompactLexicon,
   translateTurkishToChagatai,
+  translateTurkishToOttoman,
+  translateTurkishToOldTurkic,
 } from '@cagatay-sama/translator';
 
-const lexicon = await loadCompactLexicon('/data/lexicon-tr-chg.min.json');
-const result = translateTurkishToChagatai('Azra hatun baş tacım', { lexicon });
+const chgLex = await loadCompactLexicon('/data/lexicon-tr-chg.min.json');
+const chg = translateTurkishToChagatai('Azra hatun baş tacım', { lexicon: chgLex });
+// fullLatin: "Azra ḫātūn baş tācım" · fullArabic: "آزرا خاتون باش تاجیم"
 
-console.log(result.fullLatin);  // "Azra ḫātūn baş tācım"
-console.log(result.fullArabic); // "آزرا خاتون باش تاجیم"
-console.log(result.words[3].morphemes);
-// [
-//   { arabic: "تاج", latin: "tāc", label: "taç", role: "root" },
-//   { arabic: "یم",  latin: "-ım", label: "benim", role: "person" }
-// ]
+const otaLex = await loadCompactLexicon('/data/lexicon-tr-ota.min.json');
+const ota = translateTurkishToOttoman("İstanbul'da deniz çok güzeldir.", { lexicon: otaLex });
+// fullArabic: "استانبولده دكز چوق كوزلدر."
+
+const otkLex = await loadCompactLexicon('/data/lexicon-tr-otk.min.json');
+const otk = translateTurkishToOldTurkic('İyi söz gönüle su gibi gelir.', { lexicon: otkLex });
+// fullArabic (Orkhon Runes): "𐰓𐰏𐰇 ⁚ 𐰽𐰉 ⁚ 𐰚𐰇𐰭𐰇𐰠𐰚𐰀 ⁚ 𐰽𐰆𐰉𐰲𐰀 ⁚ 𐰚𐰠𐰃𐰼"
 ```
 
 ### 3. Tarayıcı İçi Çevrimdışı Sesli Okuma (İsteğe Bağlı / Optional Browser TTS)
@@ -90,13 +97,22 @@ npm install onnxruntime-web
 
 Ardından `onnxruntime-web/dist/ort-wasm-simd-threaded.wasm` dosyasını `public/ort/` altına ve dışa aktardığınız VITS ONNX ses paketlerini `public/models/tts/<voiceId>/{model.onnx,vocab.json}` yapısında barındırın *(büyük ikili model ağırlıkları bu repoya dahil edilmez)*:
 
-| `voiceId` | Lehçe | Kaynak VITS Modeli |
-| :---: | :--- | :--- |
-| `uzb` *(varsayılan)* | **Özbekçe** | `facebook/mms-tts-uzb-script_cyrillic` |
-| `azj` | **Azerbaycanca** | `facebook/mms-tts-azj-script_latin` |
-| `tahmaz` | **Tahmazca** | `tahmaz/mms-tts-azerbaijani-finetuned` |
-| `crh` | **Kırım Tatarcası** | `facebook/mms-tts-crh` |
-| `uig` | **Uygurca** | `facebook/mms-tts-uig-script_arabic` |
+| `voiceId` | Lehçe | Dil Grupları | Kaynak Model (`ONNX`) |
+| :---: | :--- | :---: | :--- |
+| `tur_dfki` | **Türkçe** *(Osmanlıca & Göktürkçe varsayılan)* | `ota`, `otk` | `rhasspy/piper-voices` (`tr_TR-dfki-medium`, `60.3 MB`) |
+| `uzb` | **Özbekçe** *(Çağatayca varsayılan)* | `chg`, `otk` | `facebook/mms-tts-uzb-script_cyrillic` |
+| `azj` | **Azerbaycanca** | `chg`, `ota` | `facebook/mms-tts-azj-script_latin` |
+| `tahmaz` | **Tahmazca** | `chg` | `tahmaz/mms-tts-azerbaijani-finetuned` |
+| `azb` | **Tebriz Türkçesi** | `ota` | `facebook/mms-tts-azb` |
+| `gag` | **Gagauzca** | `ota` | `facebook/mms-tts-gag-script_latin` |
+| `tuk` | **Türkmence** | `ota` | `facebook/mms-tts-tuk-script_latin` |
+| `crh` | **Kırım Tatarcası** | `chg`, `ota` | `facebook/mms-tts-crh` |
+| `uig` | **Uygurca** | `chg`, `otk` | `facebook/mms-tts-uig-script_arabic` |
+| `alt` | **Altayca** | `otk` | `facebook/mms-tts-alt` |
+| `kjh` | **Hakasça** | `otk` | `facebook/mms-tts-kjh` |
+| `sah` | **Saha / Yakutça** | `otk` | `facebook/mms-tts-sah` |
+| `kir` | **Kırgızca** | `otk` | `facebook/mms-tts-kir` |
+| `kaz` | **Kazakça** | `otk` | `facebook/mms-tts-kaz` |
 
 ```tsx
 <CagatayTranslator
@@ -121,13 +137,13 @@ Ardından `onnxruntime-web/dist/ort-wasm-simd-threaded.wasm` dosyasını `public
 
 ---
 
-## Yol Haritası / Roadmap
+## Desteklenen Dil Çiftleri / Language Pairs
 
-| Dil Çifti | Durum | Açıklama |
+| Dil Çifti | Durum | Sözlük & Özellikler |
 | :--- | :---: | :--- |
 | **Türkçe → Çağatayca (`tr → chg`)** | **Hazır** | 10.489 madde, Karluk ses/biçim kuralları, renkli ek çözümleme |
-| **Türkçe → Osmanlıca (`tr → ota`)** | Yakında | Oğuz imlâsı, Farsça/Arapça terkipler, sağır kef (`ك / ڭ`) |
-| **Türkçe → Göktürkçe (`tr → otk`)** | Yakında | Orhun tamgaları (`U+10C00–U+10C48`), kalın/ince damga uyumu |
+| **Türkçe → Osmanlıca (`tr → ota`)** | **Hazır** | 17.543 madde, Oğuz imlâsı, kalın/ince harf ayrımı, sağır kef (`ك / ڭ`) |
+| **Türkçe → Göktürkçe (`tr → otk`)** | **Hazır** | 1.690 madde, Orhun tamgaları (`U+10C00–U+10C48`), kalın/ince damga uyumu, `⁚` ayırıcı |
 
 Yeni bir tarihî Türk yazı dili eklemek ister misiniz? Adım adım teknik kılavuz: **[`docs/ADDING-A-LANGUAGE.md`](./docs/ADDING-A-LANGUAGE.md)**
 
@@ -135,8 +151,10 @@ Yeni bir tarihî Türk yazı dili eklemek ister misiniz? Adım adım teknik kıl
 
 ## Belgeler & Katkı / Documentation & Contributing
 
-- **[`docs/guidelines.md`](./docs/guidelines.md)** — Kapsamlı Çağatay Türkçesi ses bilgisi, imlâ, biçim bilgisi ve çeviri kuralları (7 bölüm)
-- **[`docs/ADDING-A-LANGUAGE.md`](./docs/ADDING-A-LANGUAGE.md)** — Osmanlıca, Göktürkçe vb. yeni dil çifti ekleme mimari rehberi
+- **[`docs/guidelines.md`](./docs/guidelines.md)** — Çağatay Türkçesi ses bilgisi, imlâ, biçim bilgisi ve çeviri kuralları
+- **[`docs/guidelines-tr-ota.md`](./docs/guidelines-tr-ota.md)** — Osmanlı Türkçesi imlâ, kalın/ince harf, sağır kef ve Oğuz ek kuralları
+- **[`docs/guidelines-tr-otk.md`](./docs/guidelines-tr-otk.md)** — Göktürkçe / Orhun Türkçesi tamga tablosu (`U+10C00–U+10C48`), ünlü düşümü ve Eski Türkçe biçimbilimi
+- **[`docs/ADDING-A-LANGUAGE.md`](./docs/ADDING-A-LANGUAGE.md)** — Yeni tarihî Türk yazı dili ekleme mimari rehberi
 - **[`CONTRIBUTING.md`](./CONTRIBUTING.md)** — Katkı rehberi, sözlük maddesi doğrulama standartları ve test komutları
 - **[`AGENTS.md`](./AGENTS.md)** — AI kodlama ajanları (Claude, Gemini, Codex, Cursor) için katı mühendislik ve Türkoloji kuralları
 - **[`LICENSE`](./LICENSE)** — Yazılım kodu lisansı (`PolyForm-Noncommercial-1.0.0`)
@@ -172,6 +190,36 @@ Bu sözlük ve çeviri motoru, yüzyıllar boyunca Çağatay Türkçesini yaşat
 - **Şu‘ûrî Hasan Efendi (ö. 1693):** Farsçadan Türkçeye hazırladığı dev *Ferheng-i Şu‘ûrî*'de çok sayıda Çağatayca kelimeyi kayıt altına alan Osmanlı sözlükçüsü.
 - **Feth-Ali Kaçar-ı Kazvînî (XIX. yy.):** 1861'de İran'da Nevâî'nin yirmi bir ciltlik külliyatı üzerine 8.500'ü aşkın maddelik anıtsal *Lugat-ı Etrâkiyye* sözlüğünü telif eden Kaçar âlimi.
 - **Hacı Şeyh Süleyman Efendi-i Özbekî el-Buhârî — Nakşî (1821–1890):** 1882'de İstanbul'da yayımladığı *Lugat-i Çağatay ve Türkî-i Osmânî* ile Tanzimat aydınlarına Çağatay Türkçesini tanıtan Buharalı âlim, diplomat ve şair.
+
+### Osmanlı Türkçesi (`tr → ota`) Açık Lisanslı Sözlük ve Akademik Kaynakları
+
+| Kaynak / Eser | Yazarlar / Kurum | Yıl | Doğrulanmış Lisans / Erişim |
+| :--- | :--- | :---: | :--- |
+| **Wiktionary & Türkçe Vikisözlük — Osmanlı Türkçesi (`ota`) Derlemi** *(Kaikki.org / Wiktextract)* | Wikimedia Katkıcıları · Tatu Ylonen (LREC 2022) | 2026 | `CC BY-SA 4.0` & `GFDL` · [Kaikki.org](https://kaikki.org/dictionary/Ottoman%20Turkish/index.html) |
+| **Universal Dependencies — Ottoman Turkish BOUN Treebank** (`UD_Ottoman_Turkish-BOUN`) | Şaziye Betül Özateş, Tarık Emre Tıraş, Efe Eren Genç (Boğaziçi Ü.) & Esma Fatıma Bilgin Taşdemir (İstanbul Medeniyet Ü.) | 2024 | `CC BY-SA 4.0` · [GitHub](https://github.com/UniversalDependencies/UD_Ottoman_Turkish-BOUN) · [ACL](https://aclanthology.org/2024.law-1.18) |
+| ***Kāmûs-ı Türkî*** *(1317/1901 özgün baskı — çekirdek imlâ doğrulama)* | Şemseddin Sâmi (Frashëri, 1850–1904) · İkdam Matbaası | 1901 | **Public Domain** · [Internet Archive](https://archive.org/details/Kmms-sTrk-emseddinSami) |
+| ***A Turkish and English Lexicon*** *(1890 özgün baskı)* | Sir James William Redhouse (1811–1892) | 1890 | **Public Domain** · [Internet Archive](https://archive.org/details/redhouse-a-turkish-and-english-lexicon-shewing-in-english-the-significations-of-the-turkish-terms) |
+| *Osmanlı Türkçesinde Kâf Harfi: Tasnif ve Seslendirme Meselesi* | Reyhan Keleş · *Cumhuriyet İlahiyat Dergisi* | 2021 | Açık Erişim · DOI: `10.18505/cuid.865033` |
+| *Harekeli Bir Mi‘râciye’nin Dîbâcesi ve Osmanlı Türkçesinin İmlası* | Alper Günaydın · *TDK Türk Dünyası Dil ve Edebiyat Dergisi* | 2020 | Açık Erişim · DOI: `10.24155/tdk.2020.133` |
+| *Osmanlı Türkçesi Metinlerinde Kapalı `/ė/` Sesi Üzerine* | Öznur Durgun · *RumeliDE Dil ve Edebiyat Araştırmaları Dergisi* | 2022 | Açık Erişim · DOI: `10.29000/rumelide.1221885` |
+
+### Göktürkçe / Eski Türkçe (`tr → otk`) Açık Lisanslı Veri ve Epigrafik Kaynakları
+
+| Kaynak / Eser | Yazarlar / Kurum | Yıl | Doğrulanmış Lisans / Erişim |
+| :--- | :--- | :---: | :--- |
+| **Orhun & Eski Türk Bengü Taşları Çekirdek Söz Varlığı** *(Köl Tigin 732, Bilge Kağan 735, Tonyukuk ~720, Irk Bitig)* | Köktürk Kağanlığı Epigrafik Mirası (Yollug Tigin, Bilge Tonyukuk) | VIII–IX. yy. | **Public Domain** · [Unicode U+10C00](https://www.unicode.org/charts/PDF/U10C00.pdf) |
+| **Wiktionary & Türkçe Vikisözlük — Old Turkic (`otk`), Old Uyghur & Proto-Turkic** *(Kaikki.org)* | Wikimedia Katkıcıları · Tatu Ylonen (LREC 2022) | 2026 | `CC BY-SA 4.0` · [Kaikki.org](https://kaikki.org/dictionary/Old%20Turkic/index.html) |
+| **Universal Dependencies for Old Turkish** (`UD_Old_Turkish-Clausal`) | Mehmet Oğuz Derin & Takahiro Harada (ACL UDW 2021) | 2021–2024 | `CC0 1.0 Universal` · [GitHub](https://github.com/UniversalDependencies/UD_Old_Turkish-Clausal) · [ACL](https://aclanthology.org/2021.udw-1.11) |
+| **West Old Turkic Comparative Dataset (LoanwordBank CLDF)** | András Róna-Tas & Árpád Berta | 2011 / 2023 | `CC BY 4.0` · [GitHub](https://github.com/loanwordbank/ronataswestoldturkic) |
+| **Temel Türkoloji Başvuru Eserleri** *(imlâ & dil bilgisi atıfları)* | Prof. Dr. Talât Tekin (*Orhon Türkçesi Grameri*, *Orhon Yazıtları*), Prof. Dr. Muharrem Ergin (*Orhun Abideleri*), Sir Gerard Clauson, Prof. Dr. Marcel Erdal, Prof. Dr. Ahmet Bican Ercilasun, Prof. Dr. Hatice Şirin, Prof. Dr. Cengiz Alyılmaz | 1968–2016 | Bilimsel Atıf *(tam metin/PDF dağıtılmaz)* |
+
+### Açık Lisanslı Göktürkçe (`U+10C00–U+10C48`) Yazı Tipleri
+
+| Font Adı | Tasarımcı / Proje | Doğrulanmış Lisans | Kapsam | Kaynak Depo |
+| :--- | :--- | :---: | :---: | :--- |
+| **Noto Sans Old Turkic** *(v2.004)* | Google / The Noto Project Authors | **SIL OFL 1.1** | 73/73 + `⁚` (`U+205A`) | [notofonts/old-turkic](https://github.com/notofonts/old-turkic) |
+| **Orkun** *(v1.000 — Regular & Bold)* | Emir Yasin Sarı & Erk Yurtsever | **SIL OFL 1.1** | 73/73 | [bitigchi/orkun](https://github.com/bitigchi/orkun) |
+| **Kylych** *(v1.000)* | Emir Yasin Sarı | **SIL OFL 1.1** | 73/73 | [bitigchi/kylych](https://github.com/bitigchi/kylych) |
 
 ---
 

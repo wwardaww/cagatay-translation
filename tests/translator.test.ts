@@ -7,8 +7,14 @@ import { chagataiLatinToSpeechText, pickTurkicVoice } from '../src/speech/speak'
 import {
   DEFAULT_TTS_VOICE,
   TTS_VOICES,
+  TTS_VOICE_GROUPS,
   adaptChagataiForVoice,
+  getDefaultVoiceForPair,
+  getVoicesForPair,
+  splitPiperSentences,
+  tokenizePiper,
   tokenizeVits,
+  turkishToPiperIpa,
   type VitsVocabData,
 } from '../src/onnxTts';
 
@@ -208,27 +214,91 @@ describe('@cagatay-sama/translator engine', () => {
     expect(pickTurkicVoice(withUzbek)?.lang).toBe('uz-UZ');
   });
 
-  test('exposes exact 5 offline ONNX TTS voices in order with Özbekçe default', () => {
+  test('exposes all 14 offline ONNX TTS voices and tailored language-pair voice groups', () => {
     expect(DEFAULT_TTS_VOICE).toBe('uzb');
-    expect(TTS_VOICES.map((v) => v.id)).toEqual(['uzb', 'azj', 'tahmaz', 'crh', 'uig']);
-    expect(TTS_VOICES.map((v) => v.label)).toEqual([
+    expect(TTS_VOICES.length).toBe(14);
+    expect(TTS_VOICES.map((v) => v.id)).toEqual([
+      'uzb',
+      'azj',
+      'tahmaz',
+      'crh',
+      'uig',
+      'tur_dfki',
+      'azb',
+      'gag',
+      'tuk',
+      'alt',
+      'kjh',
+      'sah',
+      'kir',
+      'kaz',
+    ]);
+
+    // Chagatai group (5 voices, default Özbekçe)
+    expect(getDefaultVoiceForPair('tr-chg')).toBe('uzb');
+    expect(TTS_VOICE_GROUPS['tr-chg']).toEqual(['uzb', 'azj', 'tahmaz', 'crh', 'uig']);
+    expect(getVoicesForPair('tr-chg').map((v) => v.label)).toEqual([
       'Özbekçe',
       'Azerbaycanca',
       'Tahmazca',
       'Kırım Tatarcası',
       'Uygurca',
     ]);
+
+    // Ottoman Turkish group (6 voices, default Türkçe Piper DFKI 60.3 MB)
+    expect(getDefaultVoiceForPair('tr-ota')).toBe('tur_dfki');
+    expect(TTS_VOICE_GROUPS['tr-ota']).toEqual(['tur_dfki', 'azj', 'azb', 'gag', 'tuk', 'crh']);
+    expect(getVoicesForPair('tr-ota').map((v) => v.label)).toEqual([
+      'Türkçe',
+      'Azerbaycanca',
+      'Tebriz Türkçesi',
+      'Gagauzca',
+      'Türkmence',
+      'Kırım Tatarcası',
+    ]);
+
+    // Old Turkic / Göktürk group (8 voices, default Türkçe Piper DFKI + 7 Siberian/Steppe/Karluk voices)
+    expect(getDefaultVoiceForPair('tr-otk')).toBe('tur_dfki');
+    expect(TTS_VOICE_GROUPS['tr-otk']).toEqual([
+      'tur_dfki',
+      'alt',
+      'kjh',
+      'sah',
+      'kir',
+      'kaz',
+      'uzb',
+      'uig',
+    ]);
+    expect(getVoicesForPair('tr-otk').map((v) => v.label)).toEqual([
+      'Türkçe',
+      'Altayca',
+      'Hakasça',
+      'Saha / Yakutça',
+      'Kırgızca',
+      'Kazakça',
+      'Özbekçe',
+      'Uygurca',
+    ]);
+
+    const tur = getVoicesForPair('tr-ota')[0];
+    expect(tur.id).toBe('tur_dfki');
+    expect(tur.engine).toBe('piper');
+    expect(tur.sizeLabel).toBe('60.3 MB');
+    expect(tur.sizeBytes).toBe(63_201_294);
+
     for (const v of TTS_VOICES) {
-      expect(v.sizeLabel).toBe('109.0 MB');
-      expect(v.sizeBytes).toBeGreaterThan(114_000_000);
+      if (v.engine === 'mms') {
+        expect(v.sizeLabel).toBe('109.0 MB');
+        expect(v.sizeBytes).toBeGreaterThan(114_000_000);
+      }
     }
   });
 
-  test('adaptChagataiForVoice converts Chagatai Latin accurately for all 5 Turkic voice models', () => {
+  test('adaptChagataiForVoice converts Latin/Arabic accurately for all 14 Turkic voice models and matches real vocab.json files', () => {
     const sample = 'yaxşı keldiñiz, hâliñiz neçükdür?';
     const modelsRoot = path.resolve(import.meta.dir, '../../../public/models/tts');
 
-    // 1. Uzbek Cyrillic (uzb — default)
+    // 1. Uzbek Cyrillic (uzb — default for Chagatai & Göktürk)
     const uzbText = adaptChagataiForVoice(sample, 'uzb');
     expect(uzbText).toBe('яхши келдингиз ҳалингиз нечукдур');
     expect(adaptChagataiForVoice('köñül taġıġa oḳudum erdem ḫātūn', 'uzb')).toBe(
@@ -262,22 +332,107 @@ describe('@cagatay-sama/translator engine', () => {
     expect(uigSample).toContain('ش'); // ş -> ش
     expect(uigSample).toContain('چ'); // ç -> چ
 
+    // 6. South Azerbaijani / Tebriz (azb) — normalizes Ottoman Arabic directly when provided, else Latin->Perso-Arabic
+    expect(
+      adaptChagataiForVoice('hoş geldiniz, hâliniz nasıldır?', 'azb', 'خوش كلدڭز، حالڭز نصلدر؟'),
+    ).toBe('خوش کلدنگز حالنگز نصلدر');
+    const azbFallback = adaptChagataiForVoice('vatan sevgisi ve adalet', 'azb');
+    expect(azbFallback.length).toBeGreaterThan(8);
+    expect(azbFallback).not.toContain('ك');
+    expect(azbFallback).not.toContain('ي');
+
+    // 7. Gagauz Latin (gag)
+    expect(adaptChagataiForVoice('yaxşı keldiñiz, dağ oḳudum', 'gag')).toBe(
+      'yahşı keldiniz daa okudum',
+    );
+
+    // 8. Turkmen Latin (tuk): y->ý, ı->y, ñ->ň, v->w, c->j
+    expect(adaptChagataiForVoice('vatan can yaxşı keldiñiz', 'tuk')).toBe(
+      'watan jan ýahşy keldiňiz',
+    );
+
+    // 9-13. Siberian & Steppe Cyrillic voices (alt, kjh, sah, kir, kaz)
+    expect(adaptChagataiForVoice('köñül can türk', 'alt')).toBe('кӧҥӱл јан тӱрк');
+    expect(adaptChagataiForVoice('köñül taġ can türk', 'kjh')).toBe('кӧңӱл тағ ҷан тӱрк');
+    expect(adaptChagataiForVoice('köñül taġ türk hān', 'sah')).toBe('көҥүл таҕ түрк һан');
+    expect(adaptChagataiForVoice('köñül can türk', 'kir')).toBe('көңүл жан түрк');
+    expect(adaptChagataiForVoice('köñül taġ oḳu çeçek türk', 'kaz')).toBe(
+      'көңүл тағ оқұ шешек түрк',
+    );
+
     // Verify every single emitted character is inside each real exported vocab.json!
     if (fs.existsSync(modelsRoot)) {
       for (const voice of TTS_VOICES) {
         const vocabData = JSON.parse(
           fs.readFileSync(path.join(modelsRoot, voice.id, 'vocab.json'), 'utf8'),
         ) as VitsVocabData;
-        const adapted = adaptChagataiForVoice(
-          'yaxşı keldiñiz, hâliñiz neçükdür? altun taġ oḳudum ulus erdem ḫātūn',
-          voice.id,
-        );
-        expect(adapted.length).toBeGreaterThan(10);
-        for (const ch of adapted) {
-          expect(typeof vocabData.vocab[ch]).toBe('number');
+
+        if (voice.engine === 'piper') {
+          const ipa = turkishToPiperIpa(
+            "Hoş geldiniz, hâliniz nasıldır? İstanbul'da gönül dağı çok güzeldir; devlet ü vatan içün!",
+          );
+          expect(ipa.length).toBeGreaterThan(20);
+          const idMap = vocabData.phoneme_id_map ?? {};
+          for (const ch of ipa) {
+            expect(Array.isArray(idMap[ch])).toBe(true);
+          }
+          const encoded = tokenizePiper(ipa, vocabData);
+          expect(encoded.ids[0]).toBe(1); // BOS ^
+          expect(encoded.ids[encoded.ids.length - 1]).toBe(2); // EOS $
+          expect(encoded.input).toBeInstanceOf(BigInt64Array);
+          expect(encoded.inputLengths[0]).toBe(BigInt(encoded.ids.length));
+        } else {
+          const adapted = adaptChagataiForVoice(
+            'yaxşı keldiñiz, hâliñiz neçükdür? altun taġ oḳudum ulus erdem ḫātūn vatan can',
+            voice.id,
+          );
+          expect(adapted.length).toBeGreaterThan(10);
+          const vocab = vocabData.vocab ?? {};
+          for (const ch of adapted) {
+            expect(typeof vocab[ch]).toBe('number');
+          }
         }
       }
     }
+  });
+
+  test('turkishToPiperIpa and splitPiperSentences follow authentic espeak-ng -v tr prosody rules', () => {
+    // 1. ö MUST map to œ (never ø)
+    const gonulIpa = turkishToPiperIpa('gönül');
+    expect(gonulIpa).toContain('œ');
+    expect(gonulIpa).toContain('ɟ'); // front g -> ɟ
+    expect(gonulIpa).toContain('ø'); // closed final ü -> ø
+
+    // 2. Back g MUST map to IPA 'ɡ' (U+0261), NEVER ASCII 'g'
+    const garipIpa = turkishToPiperIpa('garip');
+    expect(garipIpa).toContain('\u0261');
+    expect(garipIpa).not.toContain('g');
+
+    // 3. Soft-g lengthens vowel, â -> aː, k stays k
+    expect(turkishToPiperIpa('dağ')).toContain('aː');
+    expect(turkishToPiperIpa('hâliniz')).toContain('aː');
+    expect(turkishToPiperIpa('kitap')).toContain('k');
+
+    // 4. Ottoman izafet " ü " conjunction merges cleanly onto previous word
+    const izafetIpa = turkishToPiperIpa('Devlet ü vatan içün');
+    expect(izafetIpa.split(' ').length).toBe(3);
+
+    // 5. Comma is NEVER split — stays inside one clause for natural prosody!
+    const singleWithComma = splitPiperSentences('Hoş geldiniz, hâliniz nasıldır?');
+    expect(singleWithComma).toEqual([
+      { text: 'Hoş geldiniz, hâliniz nasıldır?', pauseMs: 0 },
+    ]);
+    expect(turkishToPiperIpa(singleWithComma[0].text)).toContain(',');
+
+    // 6. Sentence-ending punctuation (. ? ! ;) splits cleanly with 280ms / 360ms pauses
+    const multi = splitPiperSentences(
+      'Devlet ü vatan içün; güzel bir kitap okuyorum. Hoş geldiniz, hâliniz nasıldır?',
+    );
+    expect(multi).toEqual([
+      { text: 'Devlet ü vatan içün;', pauseMs: 280 },
+      { text: 'güzel bir kitap okuyorum.', pauseMs: 360 },
+      { text: 'Hoş geldiniz, hâliniz nasıldır?', pauseMs: 0 },
+    ]);
   });
 
   test('tokenizeVits encodes blank-interleaved [0, c1, 0, c2, ..., 0] BigInt64Array + attention_mask', () => {

@@ -1,5 +1,7 @@
 import type { TtsVoiceId } from './onnxTts';
 
+export type LanguagePairId = 'tr-chg' | 'tr-ota' | 'tr-otk';
+
 export type MorphemeRole = 'root' | 'tense' | 'person' | 'copula';
 
 export type LexiconPosCode = 'n' | 'v' | 'f' | 'i' | 'a' | 'd' | 'p' | 'e' | 'b' | 'u';
@@ -86,16 +88,28 @@ export interface CagatayTranslatorProps {
   initialText?: string;
   /** Controlled external value (optional) */
   value?: string;
+  /** Initial active language pair tab (default: "tr-chg") */
+  initialPair?: LanguagePairId;
+  /** Callback fired whenever the active language pair tab changes */
+  onPairChange?: (pair: LanguagePairId) => void;
   /** Callback fired whenever the source Turkish text changes */
   onChange?: (text: string) => void;
   /** Callback fired whenever a new translation result is computed */
   onTranslate?: (result: TranslationResult) => void;
   /** Callback fired whenever the RTL syllable ordering switch ("Heceleri sırala") changes */
   onSyllablesRtlChange?: (syllablesRtl: boolean) => void;
-  /** URL to fetch the compact lexicon JSON (default: "/data/lexicon-tr-chg.min.json") */
+  /** URL to fetch the compact Chagatai lexicon JSON (default: "/data/lexicon-tr-chg.min.json") */
   lexiconUrl?: string;
-  /** Pre-loaded compact lexicon object (skips network fetch when provided) */
+  /** URL to fetch the compact Ottoman Turkish lexicon JSON (default: "/data/lexicon-tr-ota.min.json") */
+  ottomanLexiconUrl?: string;
+  /** URL to fetch the compact Old Turkic / Göktürkçe lexicon JSON (default: "/data/lexicon-tr-otk.min.json") */
+  gokturkLexiconUrl?: string;
+  /** Pre-loaded compact Chagatai lexicon object (skips network fetch when provided) */
   lexicon?: CompactLexicon;
+  /** Pre-loaded compact Ottoman lexicon object (optional) */
+  ottomanLexicon?: CompactLexicon;
+  /** Pre-loaded compact Old Turkic lexicon object (optional) */
+  gokturkLexicon?: CompactLexicon;
   /** GitHub repository URL for the "Açık kaynak / Kodu GitHub'da incele" badge */
   githubUrl?: string;
   /** Hide the top header ("Türkçeden Çağataycaya çeviri" + GitHub badge) when embedding in custom layouts */

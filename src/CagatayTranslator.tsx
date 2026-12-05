@@ -1,15 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CagatayTranslatorProps, CompactLexicon, TranslatedWord } from './types';
+import type {
+  CagatayTranslatorProps,
+  CompactLexicon,
+  LanguagePairId,
+  TranslatedWord,
+} from './types';
 import { buildJoinedArabicSpans } from './engine/arabicScript';
 import { loadCompactLexicon } from './engine/lexicon';
 import { translateTurkishToChagatai } from './engine/translator';
+import { translateTurkishToOttoman } from './engine/pairs/tr-ota/translate';
+import { translateTurkishToOldTurkic } from './engine/pairs/tr-otk/translate';
+import { ORKHON_WORD_SEPARATOR } from './engine/pairs/tr-otk/runes';
 import { chagataiLatinToSpeechText, stopSpeaking } from './speech/speak';
 import {
-  DEFAULT_TTS_VOICE,
-  TTS_VOICES,
+  TTS_VOICE_GROUPS,
+  createEmptyCachedVoicesMap,
   deleteVoicePack,
   downloadVoicePack,
+  getDefaultVoiceForPair,
   getTtsVoiceMeta,
+  getVoicesForPair,
   isTtsVoiceId,
   isVoiceCached,
   listCachedVoices,
@@ -20,15 +30,23 @@ import {
 import { VoiceFlagIcon } from './components/VoiceFlagIcon';
 import './styles/translator.css';
 
-const VOICE_STORAGE_KEY = 'cagatay_tts_voice';
+const VOICE_STORAGE_KEY_PREFIX = 'cagatay_tts_voice_';
 
-function readStoredVoice(fallback: TtsVoiceId): TtsVoiceId {
-  if (typeof window === 'undefined') return fallback;
+function readStoredVoiceForPair(pair: LanguagePairId, explicitFallback?: TtsVoiceId): TtsVoiceId {
+  const allowed = TTS_VOICE_GROUPS[pair] ?? TTS_VOICE_GROUPS['tr-chg'];
+  const pairDefault =
+    explicitFallback && allowed.includes(explicitFallback)
+      ? explicitFallback
+      : getDefaultVoiceForPair(pair);
+  if (typeof window === 'undefined') return pairDefault;
   try {
-    const raw = window.localStorage.getItem(VOICE_STORAGE_KEY);
-    return isTtsVoiceId(raw) ? raw : fallback;
+    const raw = window.localStorage.getItem(`${VOICE_STORAGE_KEY_PREFIX}${pair}`);
+    if (isTtsVoiceId(raw) && allowed.includes(raw)) {
+      return raw;
+    }
+    return pairDefault;
   } catch {
-    return fallback;
+    return pairDefault;
   }
 }
 
@@ -38,21 +56,93 @@ function formatMb(bytes: number): string {
 
 const DEFAULT_SAMPLE = 'Hoş geldiniz, hâliniz nasıldır?';
 
-const QUICK_SAMPLES = [
-  'Hoş geldiniz, hâliniz nasıldır?',
-  'Gönül dağına gidiyorum.',
-  'Senin kitabını okudum.',
-  'Büyük şehirde iyi dostlar var.',
-];
+interface PairMeta {
+  id: LanguagePairId;
+  tabLabel: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  outputLabel: string;
+  langAttr: 'chg' | 'ota' | 'otk';
+  isRunic: boolean;
+  emptyHint: string;
+  copyLabel: string;
+  samples: readonly string[];
+}
+
+const PAIR_CONFIG: Readonly<Record<LanguagePairId, PairMeta>> = {
+  'tr-chg': {
+    id: 'tr-chg',
+    tabLabel: 'Türkçe → Çağatayca',
+    pageTitle: 'Türkçeden Çağataycaya çeviri',
+    pageSubtitle: 'Cümleni yaz; eski Türkçe harfleriyle yazımı, Latin okunuşu ve ekleri aşağıda.',
+    outputLabel: 'Çağatayca',
+    langAttr: 'chg',
+    isRunic: false,
+    emptyHint: 'Soldaki kutuya Türkçe bir cümle yazdığında Çağatayca karşılığı burada görünür.',
+    copyLabel: 'Çağatayca metni kopyala',
+    samples: [
+      'Hoş geldiniz, hâliniz nasıldır?',
+      'Gönül dağına gidiyorum.',
+      'Senin kitabını okudum.',
+      'Büyük şehirde iyi dostlar var.',
+    ],
+  },
+  'tr-ota': {
+    id: 'tr-ota',
+    tabLabel: 'Türkçe → Osmanlıca',
+    pageTitle: 'Türkçeden Osmanlıcaya çeviri',
+    pageSubtitle: 'Cümleni yaz; klasik Osmanlı imlâsı, Latin okunuşu ve Oğuz ekleri aşağıda.',
+    outputLabel: 'Osmanlıca',
+    langAttr: 'ota',
+    isRunic: false,
+    emptyHint: 'Soldaki kutuya Türkçe bir cümle yazdığında Osmanlıca karşılığı burada görünür.',
+    copyLabel: 'Osmanlıca metni kopyala',
+    samples: [
+      'Hoş geldiniz, hâliniz nasıldır?',
+      "İstanbul'da deniz çok güzeldir.",
+      'Güzel bir kitap okuyorum.',
+      'Vatan sevgisi ve adalet devletin temelidir.',
+    ],
+  },
+  'tr-otk': {
+    id: 'tr-otk',
+    tabLabel: 'Türkçe → Göktürkçe',
+    pageTitle: 'Türkçeden Göktürkçeye çeviri',
+    pageSubtitle: 'Cümleni yaz; Orhun tamgaları, Eski Türkçe okunuşu ve ekleri aşağıda.',
+    outputLabel: 'Göktürkçe',
+    langAttr: 'otk',
+    isRunic: true,
+    emptyHint: 'Soldaki kutuya Türkçe bir cümle yazdığında Orhun tamgalı karşılığı burada görünür.',
+    copyLabel: 'Göktürkçe tamgaları kopyala',
+    samples: [
+      'İyi söz gönüle su gibi gelir.',
+      'Gece uyumadım, gündüz oturmadım.',
+      'Türk milleti büyük devleti korudu.',
+      'Bilge kağan gök tanrı ve yer.',
+    ],
+  },
+};
+
+const PAIR_ORDER: readonly LanguagePairId[] = ['tr-chg', 'tr-ota', 'tr-otk'];
 
 function RubyWordBlock({
   word,
   syllablesRtl,
+  langAttr,
+  isRunic,
 }: {
   word: TranslatedWord;
   syllablesRtl: boolean;
+  langAttr: 'chg' | 'ota' | 'otk';
+  isRunic: boolean;
 }) {
-  const joinedArabic = useMemo(() => buildJoinedArabicSpans(word.morphemes), [word.morphemes]);
+  const scriptSpans = useMemo(
+    () =>
+      isRunic
+        ? word.morphemes.map((m) => ({ text: m.arabic, role: m.role }))
+        : buildJoinedArabicSpans(word.morphemes),
+    [isRunic, word.morphemes],
+  );
   const syllables = syllablesRtl ? word.syllablesRtl : word.syllablesLtr;
 
   return (
@@ -69,8 +159,12 @@ function RubyWordBlock({
           <span className="cs-tr-dark--root">{word.latin}</span>
         )}
       </div>
-      <div className="cs-tr-ruby-arabic" lang="chg" dir="rtl">
-        {joinedArabic.map((sp, idx) => (
+      <div
+        className={`cs-tr-ruby-arabic ${isRunic ? 'cs-tr-otk-script cs-tr-ruby-arabic--otk' : ''}`.trim()}
+        lang={langAttr}
+        dir="rtl"
+      >
+        {scriptSpans.map((sp, idx) => (
           <span key={idx} className={`cs-tr-dark--${sp.role}`}>
             {sp.text}
           </span>
@@ -86,25 +180,38 @@ function RubyWordBlock({
 export function CagatayTranslator({
   initialText = DEFAULT_SAMPLE,
   value,
+  initialPair = 'tr-chg',
+  onPairChange,
   onChange,
   onTranslate,
   onSyllablesRtlChange,
   lexiconUrl = '/data/lexicon-tr-chg.min.json',
+  ottomanLexiconUrl = '/data/lexicon-tr-ota.min.json',
+  gokturkLexiconUrl = '/data/lexicon-tr-otk.min.json',
   lexicon: providedLexicon,
+  ottomanLexicon: providedOttomanLexicon,
+  gokturkLexicon: providedGokturkLexicon,
   githubUrl = 'https://github.com/wwardaww/cagatay-translation',
   hideHeader = false,
   maxLength = 500,
   onSpeak,
   ttsModelBaseUrl = '/models/tts',
   ortWasmPath = '/ort/',
-  defaultTtsVoice = DEFAULT_TTS_VOICE,
+  defaultTtsVoice,
   className = '',
 }: CagatayTranslatorProps) {
+  const [activePair, setActivePair] = useState<LanguagePairId>(initialPair);
   const [internalText, setInternalText] = useState(initialText);
   const text = value !== undefined ? value : internalText;
 
   const [loadedLexicon, setLoadedLexicon] = useState<CompactLexicon | null>(
     providedLexicon ?? null,
+  );
+  const [loadedOttomanLexicon, setLoadedOttomanLexicon] = useState<CompactLexicon | null>(
+    providedOttomanLexicon ?? null,
+  );
+  const [loadedGokturkLexicon, setLoadedGokturkLexicon] = useState<CompactLexicon | null>(
+    providedGokturkLexicon ?? null,
   );
   const [syllablesRtl, setSyllablesRtl] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -113,15 +220,11 @@ export function CagatayTranslator({
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
 
   const [selectedVoice, setSelectedVoice] = useState<TtsVoiceId>(() =>
-    readStoredVoice(defaultTtsVoice),
+    readStoredVoiceForPair(initialPair, defaultTtsVoice),
   );
-  const [cachedVoices, setCachedVoices] = useState<Record<TtsVoiceId, boolean>>({
-    uzb: false,
-    azj: false,
-    tahmaz: false,
-    crh: false,
-    uig: false,
-  });
+  const [cachedVoices, setCachedVoices] = useState<Record<TtsVoiceId, boolean>>(() =>
+    createEmptyCachedVoicesMap(),
+  );
   const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
   const [pendingDownloadVoice, setPendingDownloadVoice] = useState<TtsVoiceId | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -140,6 +243,21 @@ export function CagatayTranslator({
     value === undefined && initialText === DEFAULT_SAMPLE,
   );
 
+  // Sync external initialPair if parent route/URL changes (e.g. popstate or direct route switch)
+  useEffect(() => {
+    if (initialPair) {
+      setActivePair(initialPair);
+    }
+  }, [initialPair]);
+
+  const pairVoices = useMemo(() => getVoicesForPair(activePair), [activePair]);
+
+  // Keep selected voice aligned with the active language pair's voice group
+  useEffect(() => {
+    setSelectedVoice(readStoredVoiceForPair(activePair, defaultTtsVoice));
+    setVoiceMenuOpen(false);
+  }, [activePair, defaultTtsVoice]);
+
   // Sync external initialText if uncontrolled and initialText changes meaningfully
   useEffect(() => {
     if (value === undefined && initialText) {
@@ -147,24 +265,74 @@ export function CagatayTranslator({
     }
   }, [initialText, value]);
 
-  // Lazily fetch the compact 10,489-entry scholarly lexicon
+  // Lazily fetch the compact lexicon for the active language pair
   useEffect(() => {
-    if (providedLexicon) {
-      setLoadedLexicon(providedLexicon);
+    if (activePair === 'tr-chg') {
+      if (providedLexicon) {
+        setLoadedLexicon(providedLexicon);
+        return;
+      }
+      if (loadedLexicon) return;
+      let cancelled = false;
+      loadCompactLexicon(lexiconUrl)
+        .then((lex) => {
+          if (!cancelled) setLoadedLexicon(lex);
+        })
+        .catch(() => {
+          // Core vocabulary + morphological engine still runs seamlessly offline
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (activePair === 'tr-ota') {
+      if (providedOttomanLexicon) {
+        setLoadedOttomanLexicon(providedOttomanLexicon);
+        return;
+      }
+      if (loadedOttomanLexicon) return;
+      let cancelled = false;
+      loadCompactLexicon(ottomanLexiconUrl)
+        .then((lex) => {
+          if (!cancelled) setLoadedOttomanLexicon(lex);
+        })
+        .catch(() => {
+          // Core Ottoman vocabulary + Oğuz morphology runs offline
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (providedGokturkLexicon) {
+      setLoadedGokturkLexicon(providedGokturkLexicon);
       return;
     }
+    if (loadedGokturkLexicon) return;
     let cancelled = false;
-    loadCompactLexicon(lexiconUrl)
+    loadCompactLexicon(gokturkLexiconUrl)
       .then((lex) => {
-        if (!cancelled) setLoadedLexicon(lex);
+        if (!cancelled) setLoadedGokturkLexicon(lex);
       })
       .catch(() => {
-        // Core vocabulary + morphological engine still runs seamlessly offline
+        // Core Old Turkic vocabulary + Orkhon rune engine runs offline
       });
     return () => {
       cancelled = true;
     };
-  }, [lexiconUrl, providedLexicon]);
+  }, [
+    activePair,
+    gokturkLexiconUrl,
+    lexiconUrl,
+    loadedGokturkLexicon,
+    loadedLexicon,
+    loadedOttomanLexicon,
+    ottomanLexiconUrl,
+    providedGokturkLexicon,
+    providedLexicon,
+    providedOttomanLexicon,
+  ]);
 
   // Check browser Cache API for already-downloaded offline ONNX voice packs
   useEffect(() => {
@@ -224,10 +392,31 @@ export function CagatayTranslator({
     };
   }, []);
 
-  const translation = useMemo(
-    () => translateTurkishToChagatai(text, { lexicon: loadedLexicon }),
-    [text, loadedLexicon],
+  const pairMeta = PAIR_CONFIG[activePair];
+
+  const handleSelectPair = useCallback(
+    (nextPair: LanguagePairId) => {
+      if (nextPair === activePair) return;
+      stopSpeaking();
+      stopOnnxPlayback();
+      setIsSpeaking(false);
+      setIsSynthesizing(false);
+      setSpeechNotice(null);
+      setActivePair(nextPair);
+      onPairChange?.(nextPair);
+    },
+    [activePair, onPairChange],
   );
+
+  const translation = useMemo(() => {
+    if (activePair === 'tr-ota') {
+      return translateTurkishToOttoman(text, { lexicon: loadedOttomanLexicon });
+    }
+    if (activePair === 'tr-otk') {
+      return translateTurkishToOldTurkic(text, { lexicon: loadedGokturkLexicon });
+    }
+    return translateTurkishToChagatai(text, { lexicon: loadedLexicon });
+  }, [activePair, loadedGokturkLexicon, loadedLexicon, loadedOttomanLexicon, text]);
 
   useEffect(() => {
     onTranslate?.(translation);
@@ -289,6 +478,7 @@ export function CagatayTranslator({
       await speakWithOnnxVoice(translation.fullLatin, voiceId, {
         baseUrl: ttsModelBaseUrl,
         ortWasmPath,
+        arabic: translation.fullArabic,
         onSynthesizing: () => {
           setIsSynthesizing(true);
           setIsSpeaking(false);
@@ -308,22 +498,25 @@ export function CagatayTranslator({
         },
       });
     },
-    [ortWasmPath, translation.fullLatin, ttsModelBaseUrl],
+    [ortWasmPath, translation.fullArabic, translation.fullLatin, ttsModelBaseUrl],
   );
 
-  const handleSelectVoice = useCallback((voiceId: TtsVoiceId) => {
-    stopOnnxPlayback();
-    setIsSpeaking(false);
-    setIsSynthesizing(false);
-    setSpeechNotice(null);
-    setSelectedVoice(voiceId);
-    setVoiceMenuOpen(false);
-    try {
-      window.localStorage.setItem(VOICE_STORAGE_KEY, voiceId);
-    } catch {
-      // Ignore storage quota / privacy mode errors
-    }
-  }, []);
+  const handleSelectVoice = useCallback(
+    (voiceId: TtsVoiceId) => {
+      stopOnnxPlayback();
+      setIsSpeaking(false);
+      setIsSynthesizing(false);
+      setSpeechNotice(null);
+      setSelectedVoice(voiceId);
+      setVoiceMenuOpen(false);
+      try {
+        window.localStorage.setItem(`${VOICE_STORAGE_KEY_PREFIX}${activePair}`, voiceId);
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+    },
+    [activePair],
+  );
 
   const handleDeleteVoice = useCallback(
     async (voiceId: TtsVoiceId, e: React.MouseEvent<HTMLButtonElement>) => {
@@ -455,15 +648,13 @@ export function CagatayTranslator({
 
   return (
     <div className={`cs-tr-root ${className}`.trim()}>
-      <section className="cs-tr-main-band" aria-label="Türkçeden Çağataycaya çeviri">
+      <section className="cs-tr-main-band" aria-label={pairMeta.pageTitle}>
         <div className="cs-tr-container">
           {!hideHeader ? (
             <div className="cs-tr-header">
               <div className="cs-tr-title-group">
-                <h1 className="cs-tr-title">Türkçeden Çağataycaya çeviri</h1>
-                <p className="cs-tr-subtitle">
-                  Cümleni yaz; Arap harfli yazımı, Latin okunuşu ve ekleri aşağıda.
-                </p>
+                <h1 className="cs-tr-title">{pairMeta.pageTitle}</h1>
+                <p className="cs-tr-subtitle">{pairMeta.pageSubtitle}</p>
               </div>
               <a
                 className="cs-tr-github"
@@ -490,39 +681,27 @@ export function CagatayTranslator({
 
           <div className="cs-tr-tabs-bar">
             <div className="cs-tr-tabs" role="tablist" aria-label="Dil çiftleri">
-              <button
-                type="button"
-                role="tab"
-                aria-selected="true"
-                className="cs-tr-tab cs-tr-tab--active"
-              >
-                Türkçe → Çağatayca
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected="false"
-                disabled
-                className="cs-tr-tab"
-              >
-                Türkçe → Osmanlıca
-                <span className="cs-tr-soon-badge">Yakında</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected="false"
-                disabled
-                className="cs-tr-tab"
-              >
-                Türkçe → Göktürkçe
-                <span className="cs-tr-soon-badge">Yakında</span>
-              </button>
+              {PAIR_ORDER.map((pairId) => {
+                const meta = PAIR_CONFIG[pairId];
+                const isActive = pairId === activePair;
+                return (
+                  <button
+                    key={pairId}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`cs-tr-tab ${isActive ? 'cs-tr-tab--active' : ''}`.trim()}
+                    onClick={() => handleSelectPair(pairId)}
+                  >
+                    {meta.tabLabel}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="cs-tr-samples" aria-label="Örnek cümleler">
               <span className="cs-tr-samples-label">Örnekler:</span>
-              {QUICK_SAMPLES.map((sample) => (
+              {pairMeta.samples.map((sample) => (
                 <button
                   key={sample}
                   type="button"
@@ -609,7 +788,9 @@ export function CagatayTranslator({
 
             <div className="cs-tr-result-pane" aria-live="polite">
               <div className="cs-tr-pane-header">
-                <span className="cs-tr-pane-label cs-tr-pane-label--gold">Çağatayca</span>
+                <span className="cs-tr-pane-label cs-tr-pane-label--gold">
+                  {pairMeta.outputLabel}
+                </span>
                 <button
                   type="button"
                   role="switch"
@@ -629,16 +810,25 @@ export function CagatayTranslator({
 
               <div className="cs-tr-ruby-area">
                 {translation.words.length === 0 ? (
-                  <p className="cs-tr-ruby-empty">
-                    Soldaki kutuya Türkçe bir cümle yazdığında Çağatayca karşılığı burada görünür.
-                  </p>
+                  <p className="cs-tr-ruby-empty">{pairMeta.emptyHint}</p>
                 ) : (
                   translation.words.map((word, idx) => (
-                    <RubyWordBlock
-                      key={`${word.source}-${idx}`}
-                      word={word}
-                      syllablesRtl={syllablesRtl}
-                    />
+                    <React.Fragment key={`${word.source}-${idx}`}>
+                      {pairMeta.isRunic && idx > 0 ? (
+                        <span
+                          className="cs-tr-otk-sep cs-tr-otk-script"
+                          aria-hidden="true"
+                        >
+                          {ORKHON_WORD_SEPARATOR}
+                        </span>
+                      ) : null}
+                      <RubyWordBlock
+                        word={word}
+                        syllablesRtl={syllablesRtl}
+                        langAttr={pairMeta.langAttr}
+                        isRunic={pairMeta.isRunic}
+                      />
+                    </React.Fragment>
                   ))
                 )}
               </div>
@@ -818,7 +1008,7 @@ export function CagatayTranslator({
                           <div className="cs-tr-voice-menu-head">
                             <span>Çevrimdışı Türk Lehçeleri</span>
                           </div>
-                          {TTS_VOICES.map((voice) => {
+                          {pairVoices.map((voice) => {
                             const isSelected = voice.id === selectedVoice;
                             const isReady = cachedVoices[voice.id];
                             return (
@@ -884,8 +1074,8 @@ export function CagatayTranslator({
                     type="button"
                     className={`cs-tr-icon-btn ${copied ? 'cs-tr-icon-btn--copied' : ''}`.trim()}
                     disabled={translation.words.length === 0}
-                    aria-label={copied ? 'Kopyalandı' : 'Çağatayca metni kopyala'}
-                    title={copied ? 'Kopyalandı' : 'Çağatayca metni kopyala'}
+                    aria-label={copied ? 'Kopyalandı' : pairMeta.copyLabel}
+                    title={copied ? 'Kopyalandı' : pairMeta.copyLabel}
                     onClick={() => void handleCopy()}
                   >
                     {copied ? (
@@ -938,7 +1128,11 @@ export function CagatayTranslator({
                         </h3>
                         <span className="cs-tr-word-gloss">{word.turkishGloss}</span>
                       </div>
-                      <span className="cs-tr-word-arabic" lang="chg" dir="rtl">
+                      <span
+                        className={`cs-tr-word-arabic ${pairMeta.isRunic ? 'cs-tr-otk-script cs-tr-word-arabic--otk' : ''}`.trim()}
+                        lang={pairMeta.langAttr}
+                        dir="rtl"
+                      >
                         {word.arabic}
                       </span>
                     </div>
@@ -949,7 +1143,11 @@ export function CagatayTranslator({
                           key={`${m.latin}-${mIdx}`}
                           className={`cs-tr-morpheme-pill cs-tr-pill--${m.role}`}
                         >
-                          <span className="cs-tr-pill-ar" lang="chg" dir="rtl">
+                          <span
+                            className={`cs-tr-pill-ar ${pairMeta.isRunic ? 'cs-tr-otk-script cs-tr-pill-ar--otk' : ''}`.trim()}
+                            lang={pairMeta.langAttr}
+                            dir="rtl"
+                          >
                             {m.arabicDisplay}
                           </span>
                           <span className="cs-tr-pill-lat" lang="tr">

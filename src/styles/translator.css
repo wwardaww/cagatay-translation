@@ -1,5 +1,13 @@
 /* @cagatay-sama/translator — Self-contained Timurid Samarkand theme styles */
 
+@font-face {
+  font-family: 'Noto Sans Old Turkic';
+  src: url('/fonts/gokturk/NotoSansOldTurkic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .cs-tr-root {
   --cs-navy: #0e1e2e;
   --cs-navy-mid: #13293d;
@@ -171,8 +179,24 @@
   white-space: nowrap;
   border: 2px solid var(--cs-border);
   background: #ffffff;
-  color: #8496a8;
-  cursor: not-allowed;
+  color: var(--cs-muted);
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.cs-tr-tab:hover:not(.cs-tr-tab--active) {
+  border-color: var(--cs-teal);
+  color: var(--cs-ink);
+  transform: translateY(-1px);
+}
+
+.cs-tr-tab:focus-visible {
+  outline: 3px solid var(--cs-teal);
+  outline-offset: 2px;
 }
 
 .cs-tr-tab--active {
@@ -537,6 +561,35 @@
   font-weight: 600;
   line-height: 1.45;
   white-space: nowrap;
+}
+
+.cs-tr-otk-script {
+  font-family: 'Noto Sans Old Turkic', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.cs-tr-ruby-arabic--otk {
+  font-size: clamp(1.95rem, 3.1vw, 2.65rem);
+  line-height: 1.5;
+}
+
+.cs-tr-otk-sep {
+  align-self: flex-end;
+  padding-bottom: 10px;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  color: rgba(255, 201, 77, 0.72);
+  user-select: none;
+}
+
+.cs-tr-word-arabic--otk {
+  font-size: 24px;
+  line-height: 1.45;
+}
+
+.cs-tr-pill-ar--otk {
+  font-size: 20px;
+  line-height: 1.5;
 }
 
 .cs-tr-dark--root {
