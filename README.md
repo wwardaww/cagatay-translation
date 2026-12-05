@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/logo.png" width="140" alt="Çağatay-Sama" />
+  <img src="./assets/logo.png" width="128" alt="Çağatay-Sama" />
 </p>
 
 <h1 align="center">Çağatay-Sama · Türkçe → Çağatayca Çeviri Motoru</h1>
@@ -26,14 +26,18 @@
 
 ## Öne Çıkan Özellikler / Key Features
 
-- **%100 İstemci Taraflı & Anlık (Zero Backend):** Sunucu veya API anahtarı olmadan tarayıcıda milisaniyeler içinde çalışır; yalnızca `react` ve `react-dom` peer dependency gerektirir.
-- **10.489 Maddelik Akademik Sözlük (`15.484` Türkçe Anahtar, `6.816` Doğrulanmış Arap-Fars Yazım):** 11 doğrulanmış çağdaş Türkoloji kaynağından (3.895 sayfa) derlenmiş, `~300 KB gzip` boyutunda sıkıştırılmış istemci sözlüğü (`data/lexicon-tr-chg.min.json`).
+- **%100 İstemci Taraflı & Anlık (Zero Backend):** Sunucu veya API anahtarı olmadan tarayıcıda milisaniyeler içinde çalışır; yalnızca `react` ve `react-dom` peer dependency gerektirir (`onnxruntime-web` sesli okuma için isteğe bağlıdır).
+- **10.489 Maddelik Akademik Sözlük (`15.484` Türkçe Anahtar, `6.816` Doğrulanmış Arap-Fars Yazım):** 11 doğrulanmış çağdaş Türkoloji kaynağından derlenmiş, `~300 KB gzip` boyutunda sıkıştırılmış istemci sözlüğü (`data/lexicon-tr-chg.min.json`).
 - **Renk Kodlu Biçimbirim (Morpheme) Çözümleme:**
   - `Kök` (`root`), `Zaman eki` (`tense`), `Kişi / İyelik / Hâl / Çoğul eki` (`person`) ve `Bildirme eki` (`copula`) hem Türkçe kaynak metinde hem de ZWJ korumalı Arap-Fars Çağatayca çıktıda eşzamanlı renklendirilir.
   - **Heceleri Sırala (`RTL / LTR` Ruby):** Arap harfli sözcüklerin üzerine sağdan sola hizalı hece okunuşu (`ñiz·di·kel`, `şı·yax`, `ñiz·li·hâ`, `dür·çük·ne`) ekler.
   - **Kelime Kelime Çözümleme Kartları:** Her sözcüğün kök ve eklerini sağdan sola akışta Arap harfli, Latin transkripsiyonlu ve Türkçe açıklamalı kutularla gösterir.
   - **Özel İsim & Ünsüz Yumuşaması Koruması:** Kesme işaretli (`Arda'ya → Ardaġa / آرداغا`, `İstanbul'da → İstanbulda / استانبولدا`) ve büyük harfli özel adları korur; ünsüz yumuşaması geçiren Türkçe kökleri (`tacım → taç + -ım → tācım / تاجیم`, `kitabını → kitāb`) geri çözümler.
-- **Türkçe / Türkî Odaklı Sesli Dinleme (Web Speech API):** Yalnızca Türkçe (`tr-TR`) veya kardeş Türk dillerindeki sesleri (`az`, `uz`, `kk`, `ky`, `tk`) seçer; İngilizce sesle yanlış telaffuz yapmaz ve isteğe bağlı `onSpeak` kancasıyla özel TTS motorlarına bağlanabilir.
+- **Tarayıcı İçi Çevrimdışı Türk Lehçeleri Sesli Okuma (4 Lehçe + Bayrak Seçici):**
+  - **Azerbaycanca** *(varsayılan)*, **Tahmazca**, **Kırım Tatarcası** ve **Uygurca** ses paketleri her birinin kendi vektör bayrağıyla kompakt `[ 🔊 | 🇦🇿 ▾ ]` seçicisinde sunulur.
+  - Her lehçe için Çağatayca çıktıyı ilgili lehçenin ses/yazım sistemine dönüştüren fonetik adaptörler dahildir.
+  - İlk kullanımda kullanıcıya seçilen ses paketinin boyutunu (`~109 MB`, kayıpsız FP32) ve bilgisayara herhangi bir dosya indirilmeden yalnızca tarayıcı önbelleğinde (`Cache API`) çevrimdışı çalışacağını bildiren onay penceresi açılır; indirildikten sonra sunucusuz ve internetsiz okuma yapar.
+  - İsteğe bağlı `onSpeak` kancasıyla haricî TTS motorlarına da bağlanabilir.
 
 ---
 
@@ -76,7 +80,35 @@ console.log(result.words[3].morphemes);
 // ]
 ```
 
-### 3. Özel TTS Kancası (`onSpeak`)
+### 3. Tarayıcı İçi Çevrimdışı Sesli Okuma (İsteğe Bağlı / Optional Browser TTS)
+
+Yerleşik çevrimdışı Türk lehçesi sesli okuma özelliğini etkinleştirmek için isteğe bağlı `onnxruntime-web` paketini kurun:
+
+```bash
+npm install onnxruntime-web
+```
+
+Ardından `onnxruntime-web/dist/ort-wasm-simd-threaded.wasm` dosyasını `public/ort/` altına ve dışa aktardığınız VITS ONNX ses paketlerini `public/models/tts/<voiceId>/{model.onnx,vocab.json}` yapısında barındırın *(büyük ikili model ağırlıkları bu repoya dahil edilmez)*:
+
+| `voiceId` | Lehçe | Kaynak VITS Modeli |
+| :---: | :--- | :--- |
+| `azj` *(varsayılan)* | **Azerbaycanca** | `facebook/mms-tts-azj-script_latin` |
+| `tahmaz` | **Tahmazca** | `tahmaz/mms-tts-azerbaijani-finetuned` |
+| `crh` | **Kırım Tatarcası** | `facebook/mms-tts-crh` |
+| `uig` | **Uygurca** | `facebook/mms-tts-uig-script_arabic` |
+
+```tsx
+<CagatayTranslator
+  lexiconUrl="/data/lexicon-tr-chg.min.json"
+  ttsModelBaseUrl="/models/tts"
+  ortWasmPath="/ort/"
+  defaultTtsVoice="azj"
+/>
+```
+
+> **Vite Notu:** `vite.config.ts` dosyanıza `optimizeDeps: { exclude: ['onnxruntime-web'] }` eklemeniz önerilir.
+
+### 4. Özel TTS Kancası (`onSpeak`)
 
 ```tsx
 <CagatayTranslator

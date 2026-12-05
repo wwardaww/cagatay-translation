@@ -4,3 +4,6 @@ dist/
 *.log
 coverage/
 *.pdf
+*.onnx
+*.wasm
+

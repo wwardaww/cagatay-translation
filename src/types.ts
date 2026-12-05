@@ -1,3 +1,5 @@
+import type { TtsVoiceId } from './onnxTts';
+
 export type MorphemeRole = 'root' | 'tense' | 'person' | 'copula';
 
 export type LexiconPosCode = 'n' | 'v' | 'f' | 'i' | 'a' | 'd' | 'p' | 'e' | 'b' | 'u';
@@ -100,8 +102,14 @@ export interface CagatayTranslatorProps {
   hideHeader?: boolean;
   /** Maximum character limit (default: 500) */
   maxLength?: number;
-  /** Optional custom speech handler (overrides built-in Web Speech API playback) */
+  /** Optional custom speech handler (overrides built-in browser ONNX VITS playback) */
   onSpeak?: (payload: { latin: string; speechText: string; arabic: string }) => void | Promise<void>;
+  /** Base URL for offline ONNX TTS voice packs (default: "/models/tts") */
+  ttsModelBaseUrl?: string;
+  /** Path to onnxruntime-web WASM assets (default: "/ort/") */
+  ortWasmPath?: string;
+  /** Default selected Turkic TTS voice ID (default: "azj" — Azerbaycanca) */
+  defaultTtsVoice?: TtsVoiceId;
   /** Optional extra CSS class */
   className?: string;
 }

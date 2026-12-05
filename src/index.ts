@@ -19,6 +19,35 @@ export {
 } from './speech/speak';
 export type { SpeakCallbacks, SpeechVoiceCandidate } from './speech/speak';
 
+export {
+  adaptChagataiForVoice,
+  DEFAULT_TTS_VOICE,
+  deleteVoicePack,
+  downloadVoicePack,
+  getTtsVoiceMeta,
+  isCacheApiAvailable,
+  isOnnxPlaying,
+  isTtsVoiceId,
+  isVoiceCached,
+  listCachedVoices,
+  ONNX_TTS_CACHE_NAME,
+  speakWithOnnxVoice,
+  stopOnnxPlayback,
+  tokenizeVits,
+  TTS_VOICES,
+} from './onnxTts';
+export type {
+  DownloadProgressCallback,
+  OnnxSpeakOptions,
+  TtsVoiceId,
+  TtsVoiceMeta,
+  VitsTokenizedInput,
+  VitsVocabData,
+} from './onnxTts';
+
+export { VoiceFlagIcon } from './components/VoiceFlagIcon';
+export type { VoiceFlagIconProps } from './components/VoiceFlagIcon';
+
 export type {
   CagatayTranslatorProps,
   CompactLexicon,
