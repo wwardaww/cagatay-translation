@@ -9,7 +9,7 @@
  *   Cyrillic, Modern Uyghur Arabic-Persian).
  */
 
-export type TtsVoiceId = 'azj' | 'tahmaz' | 'crh' | 'uig';
+export type TtsVoiceId = 'uzb' | 'azj' | 'tahmaz' | 'crh' | 'uig';
 
 export interface TtsVoiceMeta {
   id: TtsVoiceId;
@@ -49,10 +49,19 @@ export interface OnnxSpeakOptions {
 }
 
 export const ONNX_TTS_CACHE_NAME = 'cagatay-sama-onnx-tts-v2';
-export const DEFAULT_TTS_VOICE: TtsVoiceId = 'azj';
+export const DEFAULT_TTS_VOICE: TtsVoiceId = 'uzb';
+export const DEFAULT_TTS_VOICE_ID: TtsVoiceId = DEFAULT_TTS_VOICE;
 
-/** Exact ordered list of the 4 supported offline Turkic ONNX VITS voices */
+/** Exact ordered list of the 5 supported offline Turkic ONNX VITS voices */
 export const TTS_VOICES: readonly TtsVoiceMeta[] = [
+  {
+    id: 'uzb',
+    label: 'Özbekçe',
+    modelName: 'facebook/mms-tts-uzb-script_cyrillic',
+    sizeBytes: 114_299_891,
+    sizeLabel: '109.0 MB',
+    scriptLabel: 'Özbek Kiril',
+  },
   {
     id: 'azj',
     label: 'Azerbaycanca',
@@ -88,7 +97,13 @@ export const TTS_VOICES: readonly TtsVoiceMeta[] = [
 ] as const;
 
 export function isTtsVoiceId(value: string | null | undefined): value is TtsVoiceId {
-  return value === 'azj' || value === 'tahmaz' || value === 'crh' || value === 'uig';
+  return (
+    value === 'uzb' ||
+    value === 'azj' ||
+    value === 'tahmaz' ||
+    value === 'crh' ||
+    value === 'uig'
+  );
 }
 
 export function getTtsVoiceMeta(voiceId: TtsVoiceId): TtsVoiceMeta {
@@ -96,6 +111,10 @@ export function getTtsVoiceMeta(voiceId: TtsVoiceId): TtsVoiceMeta {
 }
 
 // Allowed character sets matching each exported model's vocab.json
+const UZB_ALLOWED = new Set(
+  'абвгдеёжзийклмнопрстуфхчшъьэюяўқғҳ '.split(''),
+);
+
 const AZ_ALLOWED = new Set(
   'abcçdeəfgğhxıijkqlmnoöprsştuüvyz -'.split(''),
 );
@@ -148,6 +167,165 @@ function normalizeTurkishLower(input: string): string {
     .replace(/İ/g, 'i')
     .replace(/I/g, 'ı')
     .toLowerCase();
+}
+
+function adaptToUzbekCyrillic(latinText: string): string {
+  const lowered = normalizeTurkishLower(latinText)
+    .replace(/[āâä]/g, 'a')
+    .replace(/[īî]/g, 'i')
+    .replace(/[ūû]/g, 'u')
+    .replace(/ė/g, 'e')
+    .replace(/ḥ/g, 'h')
+    .replace(/w/g, 'v')
+    .replace(/ṣ/g, 's')
+    .replace(/ṭ/g, 't')
+    .replace(/[żẓẕ]/g, 'z')
+    .replace(/[ʿʾ'’]/g, '')
+    .replace(/[,;:.!?،؛؟()[\]«»"\-–—]/g, ' ');
+
+  const words = lowered.split(/\s+/).filter(Boolean);
+  const convertedWords: string[] = [];
+
+  for (const word of words) {
+    let out = '';
+    for (let i = 0; i < word.length; i += 1) {
+      const ch = word[i];
+      const next = word[i + 1] ?? '';
+
+      if (ch === 'y') {
+        if (next === 'a') {
+          out += 'я';
+          i += 1;
+          continue;
+        }
+        if (next === 'o') {
+          out += 'ё';
+          i += 1;
+          continue;
+        }
+        if (next === 'u' || next === 'ü') {
+          out += 'ю';
+          i += 1;
+          continue;
+        }
+        if (next === 'e') {
+          out += 'е';
+          i += 1;
+          continue;
+        }
+        out += 'й';
+        continue;
+      }
+
+      switch (ch) {
+        case 'ñ':
+        case 'ŋ':
+          out += 'нг';
+          break;
+        case 'ḫ':
+        case 'x':
+          out += 'х';
+          break;
+        case 'ġ':
+        case 'ğ':
+          out += 'ғ';
+          break;
+        case 'ḳ':
+        case 'q':
+          out += 'қ';
+          break;
+        case 'h':
+          out += 'ҳ';
+          break;
+        case 'ç':
+          out += 'ч';
+          break;
+        case 'ş':
+          out += 'ш';
+          break;
+        case 'c':
+        case 'j':
+          out += 'ж';
+          break;
+        case 'ö':
+          out += 'ў';
+          break;
+        case 'ü':
+        case 'u':
+          out += 'у';
+          break;
+        case 'e':
+          out += i === 0 ? 'э' : 'е';
+          break;
+        case 'a':
+          out += 'а';
+          break;
+        case 'b':
+          out += 'б';
+          break;
+        case 'd':
+          out += 'д';
+          break;
+        case 'f':
+          out += 'ф';
+          break;
+        case 'g':
+          out += 'г';
+          break;
+        case 'ı':
+        case 'i':
+          out += 'и';
+          break;
+        case 'k':
+          out += 'к';
+          break;
+        case 'l':
+          out += 'л';
+          break;
+        case 'm':
+          out += 'м';
+          break;
+        case 'n':
+          out += 'н';
+          break;
+        case 'o':
+          out += 'о';
+          break;
+        case 'p':
+          out += 'п';
+          break;
+        case 'r':
+          out += 'р';
+          break;
+        case 's':
+          out += 'с';
+          break;
+        case 't':
+          out += 'т';
+          break;
+        case 'v':
+          out += 'в';
+          break;
+        case 'z':
+          out += 'з';
+          break;
+        default:
+          break;
+      }
+    }
+
+    let filteredWord = '';
+    for (const ch of out) {
+      if (UZB_ALLOWED.has(ch)) {
+        filteredWord += ch;
+      }
+    }
+    if (filteredWord.length > 0) {
+      convertedWords.push(filteredWord);
+    }
+  }
+
+  return convertedWords.join(' ').trim();
 }
 
 function adaptToAzerbaijaniLatin(latinText: string): string {
@@ -438,6 +616,8 @@ export function adaptChagataiForVoice(latinText: string, voiceId: TtsVoiceId): s
   if (!trimmed) return '';
 
   switch (voiceId) {
+    case 'uzb':
+      return adaptToUzbekCyrillic(trimmed);
     case 'azj':
     case 'tahmaz':
       return adaptToAzerbaijaniLatin(trimmed);
@@ -527,13 +707,14 @@ export async function isVoiceCached(
 export async function listCachedVoices(
   baseUrl = '/models/tts',
 ): Promise<Record<TtsVoiceId, boolean>> {
-  const [azj, tahmaz, crh, uig] = await Promise.all([
+  const [uzb, azj, tahmaz, crh, uig] = await Promise.all([
+    isVoiceCached('uzb', baseUrl),
     isVoiceCached('azj', baseUrl),
     isVoiceCached('tahmaz', baseUrl),
     isVoiceCached('crh', baseUrl),
     isVoiceCached('uig', baseUrl),
   ]);
-  return { azj, tahmaz, crh, uig };
+  return { uzb, azj, tahmaz, crh, uig };
 }
 
 // In-memory runtime caches for instant repeat synthesis (< 0.4s)

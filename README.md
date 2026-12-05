@@ -33,8 +33,8 @@
   - **Heceleri Sırala (`RTL / LTR` Ruby):** Arap harfli sözcüklerin üzerine sağdan sola hizalı hece okunuşu (`ñiz·di·kel`, `şı·yax`, `ñiz·li·hâ`, `dür·çük·ne`) ekler.
   - **Kelime Kelime Çözümleme Kartları:** Her sözcüğün kök ve eklerini sağdan sola akışta Arap harfli, Latin transkripsiyonlu ve Türkçe açıklamalı kutularla gösterir.
   - **Özel İsim & Ünsüz Yumuşaması Koruması:** Kesme işaretli (`Arda'ya → Ardaġa / آرداغا`, `İstanbul'da → İstanbulda / استانبولدا`) ve büyük harfli özel adları korur; ünsüz yumuşaması geçiren Türkçe kökleri (`tacım → taç + -ım → tācım / تاجیم`, `kitabını → kitāb`) geri çözümler.
-- **Tarayıcı İçi Çevrimdışı Türk Lehçeleri Sesli Okuma (4 Lehçe + Bayrak Seçici):**
-  - **Azerbaycanca** *(varsayılan)*, **Tahmazca**, **Kırım Tatarcası** ve **Uygurca** ses paketleri her birinin kendi vektör bayrağıyla kompakt `[ 🔊 | 🇦🇿 ▾ ]` seçicisinde sunulur.
+- **Tarayıcı İçi Çevrimdışı Türk Lehçeleri Sesli Okuma (5 Lehçe + Bayrak Seçici):**
+  - **Özbekçe** *(varsayılan)*, **Azerbaycanca**, **Tahmazca**, **Kırım Tatarcası** ve **Uygurca** ses paketleri her birinin kendi vektör bayrağıyla kompakt `[ 🔊 | 🇺🇿 ▾ ]` seçicisinde sunulur.
   - Her lehçe için Çağatayca çıktıyı ilgili lehçenin ses/yazım sistemine dönüştüren fonetik adaptörler dahildir.
   - İlk kullanımda kullanıcıya seçilen ses paketinin boyutunu (`~109 MB`, kayıpsız FP32) ve bilgisayara herhangi bir dosya indirilmeden yalnızca tarayıcı önbelleğinde (`Cache API`) çevrimdışı çalışacağını bildiren onay penceresi açılır; indirildikten sonra sunucusuz ve internetsiz okuma yapar.
   - İsteğe bağlı `onSpeak` kancasıyla haricî TTS motorlarına da bağlanabilir.
@@ -92,7 +92,8 @@ Ardından `onnxruntime-web/dist/ort-wasm-simd-threaded.wasm` dosyasını `public
 
 | `voiceId` | Lehçe | Kaynak VITS Modeli |
 | :---: | :--- | :--- |
-| `azj` *(varsayılan)* | **Azerbaycanca** | `facebook/mms-tts-azj-script_latin` |
+| `uzb` *(varsayılan)* | **Özbekçe** | `facebook/mms-tts-uzb-script_cyrillic` |
+| `azj` | **Azerbaycanca** | `facebook/mms-tts-azj-script_latin` |
 | `tahmaz` | **Tahmazca** | `tahmaz/mms-tts-azerbaijani-finetuned` |
 | `crh` | **Kırım Tatarcası** | `facebook/mms-tts-crh` |
 | `uig` | **Uygurca** | `facebook/mms-tts-uig-script_arabic` |
@@ -102,7 +103,7 @@ Ardından `onnxruntime-web/dist/ort-wasm-simd-threaded.wasm` dosyasını `public
   lexiconUrl="/data/lexicon-tr-chg.min.json"
   ttsModelBaseUrl="/models/tts"
   ortWasmPath="/ort/"
-  defaultTtsVoice="azj"
+  defaultTtsVoice="uzb"
 />
 ```
 

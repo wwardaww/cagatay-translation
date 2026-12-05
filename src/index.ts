@@ -22,6 +22,7 @@ export type { SpeakCallbacks, SpeechVoiceCandidate } from './speech/speak';
 export {
   adaptChagataiForVoice,
   DEFAULT_TTS_VOICE,
+  DEFAULT_TTS_VOICE_ID,
   deleteVoicePack,
   downloadVoicePack,
   getTtsVoiceMeta,

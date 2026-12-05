@@ -208,10 +208,11 @@ describe('@cagatay-sama/translator engine', () => {
     expect(pickTurkicVoice(withUzbek)?.lang).toBe('uz-UZ');
   });
 
-  test('exposes exact 4 offline ONNX TTS voices in order with Azerbaycanca default', () => {
-    expect(DEFAULT_TTS_VOICE).toBe('azj');
-    expect(TTS_VOICES.map((v) => v.id)).toEqual(['azj', 'tahmaz', 'crh', 'uig']);
+  test('exposes exact 5 offline ONNX TTS voices in order with Özbekçe default', () => {
+    expect(DEFAULT_TTS_VOICE).toBe('uzb');
+    expect(TTS_VOICES.map((v) => v.id)).toEqual(['uzb', 'azj', 'tahmaz', 'crh', 'uig']);
     expect(TTS_VOICES.map((v) => v.label)).toEqual([
+      'Özbekçe',
       'Azerbaycanca',
       'Tahmazca',
       'Kırım Tatarcası',
@@ -223,11 +224,18 @@ describe('@cagatay-sama/translator engine', () => {
     }
   });
 
-  test('adaptChagataiForVoice converts Chagatai Latin accurately for all 4 Turkic voice models', () => {
+  test('adaptChagataiForVoice converts Chagatai Latin accurately for all 5 Turkic voice models', () => {
     const sample = 'yaxşı keldiñiz, hâliñiz neçükdür?';
     const modelsRoot = path.resolve(import.meta.dir, '../../../public/models/tts');
 
-    // 1 & 2. Azerbaijani Latin (azj & tahmaz)
+    // 1. Uzbek Cyrillic (uzb — default)
+    const uzbText = adaptChagataiForVoice(sample, 'uzb');
+    expect(uzbText).toBe('яхши келдингиз ҳалингиз нечукдур');
+    expect(adaptChagataiForVoice('köñül taġıġa oḳudum erdem ḫātūn', 'uzb')).toBe(
+      'кўнгул тағиға оқудум эрдем хатун',
+    );
+
+    // 2 & 3. Azerbaijani Latin (azj & tahmaz)
     const azText = adaptChagataiForVoice(sample, 'azj');
     const tahmazText = adaptChagataiForVoice(sample, 'tahmaz');
     expect(azText).toBe('yaxşı kəldiniz haliniz nəçükdür');
@@ -236,7 +244,7 @@ describe('@cagatay-sama/translator engine', () => {
       'tağ oqudum xatun bermək',
     );
 
-    // 3. Crimean Tatar Cyrillic (crh)
+    // 4. Crimean Tatar Cyrillic (crh)
     const crhText = adaptChagataiForVoice(sample, 'crh');
     expect(crhText.startsWith('яхшы ')).toBe(true);
     expect(crhText).toContain('нъ'); // ñ -> нъ
@@ -244,7 +252,7 @@ describe('@cagatay-sama/translator engine', () => {
       'тагъ окъудум джан чечек шахар',
     );
 
-    // 4. Modern Uyghur Arabic-Persian (uig) — vowel-initial hamza ئ rule!
+    // 5. Modern Uyghur Arabic-Persian (uig) — vowel-initial hamza ئ rule!
     expect(adaptChagataiForVoice('altun', 'uig')).toBe('ئالتۇن');
     expect(adaptChagataiForVoice('oḳudum', 'uig')).toBe('ئوقۇدۇم');
     expect(adaptChagataiForVoice('ulus', 'uig')).toBe('ئۇلۇس');

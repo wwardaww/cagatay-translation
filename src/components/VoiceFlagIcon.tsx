@@ -9,7 +9,7 @@ export interface VoiceFlagIconProps {
 }
 
 /**
- * Custom crisp inline SVG flags for all 4 Turkic ONNX TTS voices.
+ * Custom crisp inline SVG flags for all 5 Turkic ONNX TTS voices.
  * Avoids OS-dependent flag emoji rendering bugs on Linux / Windows / macOS.
  */
 export function VoiceFlagIcon({
@@ -20,6 +20,62 @@ export function VoiceFlagIcon({
 }: VoiceFlagIconProps) {
   const uid = useId();
   const clipId = `cs-flag-clip-${voiceId}-${uid}`;
+
+  if (voiceId === 'uzb') {
+    // Uzbekistan flag: sky blue, thin red, white, thin red, green + white crescent & 12 stars
+    return (
+      <svg
+        width={width}
+        height={height}
+        viewBox="0 0 30 21"
+        fill="none"
+        className={`cs-tr-flag-svg ${className}`.trim()}
+        aria-hidden="true"
+      >
+        <defs>
+          <clipPath id={clipId}>
+            <rect width="30" height="21" rx="2.8" />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>
+          <rect y="0" width="30" height="6.4" fill="#0099B5" />
+          <rect y="6.4" width="30" height="0.8" fill="#CE1126" />
+          <rect y="7.2" width="30" height="6.6" fill="#FFFFFF" />
+          <rect y="13.8" width="30" height="0.8" fill="#CE1126" />
+          <rect y="14.6" width="30" height="6.4" fill="#1EB53A" />
+          {/* White Crescent in top-left blue band */}
+          <circle cx="4.3" cy="3.2" r="2.05" fill="#FFFFFF" />
+          <circle cx="5.0" cy="3.2" r="1.65" fill="#0099B5" />
+          {/* 12 White Stars in 3-4-5 formation */}
+          <g fill="#FFFFFF">
+            <circle cx="9.6" cy="1.6" r="0.45" />
+            <circle cx="11.2" cy="1.6" r="0.45" />
+            <circle cx="12.8" cy="1.6" r="0.45" />
+
+            <circle cx="8.0" cy="3.2" r="0.45" />
+            <circle cx="9.6" cy="3.2" r="0.45" />
+            <circle cx="11.2" cy="3.2" r="0.45" />
+            <circle cx="12.8" cy="3.2" r="0.45" />
+
+            <circle cx="6.4" cy="4.8" r="0.45" />
+            <circle cx="8.0" cy="4.8" r="0.45" />
+            <circle cx="9.6" cy="4.8" r="0.45" />
+            <circle cx="11.2" cy="4.8" r="0.45" />
+            <circle cx="12.8" cy="4.8" r="0.45" />
+          </g>
+        </g>
+        <rect
+          x="0.35"
+          y="0.35"
+          width="29.3"
+          height="20.3"
+          rx="2.5"
+          stroke="rgba(255, 255, 255, 0.28)"
+          strokeWidth="0.7"
+        />
+      </svg>
+    );
+  }
 
   if (voiceId === 'azj' || voiceId === 'tahmaz') {
     return (

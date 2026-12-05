@@ -116,6 +116,7 @@ export function CagatayTranslator({
     readStoredVoice(defaultTtsVoice),
   );
   const [cachedVoices, setCachedVoices] = useState<Record<TtsVoiceId, boolean>>({
+    uzb: false,
     azj: false,
     tahmaz: false,
     crh: false,

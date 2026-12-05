@@ -108,7 +108,7 @@ export interface CagatayTranslatorProps {
   ttsModelBaseUrl?: string;
   /** Path to onnxruntime-web WASM assets (default: "/ort/") */
   ortWasmPath?: string;
-  /** Default selected Turkic TTS voice ID (default: "azj" — Azerbaycanca) */
+  /** Default selected Turkic TTS voice ID (default: "uzb" — Özbekçe) */
   defaultTtsVoice?: TtsVoiceId;
   /** Optional extra CSS class */
   className?: string;
