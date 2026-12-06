@@ -29,8 +29,8 @@
 - **%100 İstemci Taraflı & Anlık (Zero Backend):** Sunucu veya API anahtarı olmadan tarayıcıda milisaniyeler içinde çalışır; yalnızca `react` ve `react-dom` peer dependency gerektirir (`onnxruntime-web` sesli okuma için isteğe bağlıdır).
 - **Üç Aktif Tarihî Türk Yazı Dili & Açık Lisanslı Akademik Sözlükler:**
   - **Türkçe → Çağatayca (`tr → chg`):** `10.489` madde (`15.484` Türkçe anahtar, `~300 KB gzip` — `data/lexicon-tr-chg.min.json`), 11 doğrulanmış çağdaş Türkoloji kaynağı.
-  - **Türkçe → Osmanlıca (`tr → ota`):** `17.543` madde (`20.721` Türkçe anahtar, `526,8 KB gzip` — `data/lexicon-tr-ota.min.json`), kalın/ince `ت/ط`, `س/ص`, `ك/ق`, sağır kef (`ك/ڭ`) ve Oğuz ek çözümleme.
-  - **Türkçe → Göktürkçe (`tr → otk`):** `1.690` madde (`2.114` Türkçe anahtar, `36,8 KB gzip` — `data/lexicon-tr-otk.min.json`), tam Unicode Old Turkic (`U+10C00–U+10C48`) Orhun tamgaları, kalın/ince ünsüz çiftleri, bileşik tamgalar (`𐰦`, `𐰨`, `𐰡`, `𐰪`, `𐰭`, `𐰶`, `𐰸`, `𐰜`, `𐰱`) ve `⁚` (`U+205A`) sözcük ayırıcısı.
+  - **Türkçe → Osmanlıca (`tr → ota`):** `17.542` madde (`20.721` Türkçe anahtar, `526,8 KB gzip` — `data/lexicon-tr-ota.min.json`), kalın/ince `ت/ط`, `س/ص`, `ك/ق`, sağır kef (`ك/ڭ`) ve Oğuz ek çözümleme.
+  - **Türkçe → Göktürkçe (`tr → otk`):** `1.696` madde (`2.136` Türkçe anahtar, `37,1 KB gzip` — `data/lexicon-tr-otk.min.json`), tam Unicode Old Turkic (`U+10C00–U+10C48`) Orhun tamgaları, kalın/ince ünsüz çiftleri, bileşik tamgalar (`𐰦`, `𐰨`, `𐰡`, `𐰪`, `𐰭`, `𐰶`, `𐰸`, `𐰜`, `𐰱`) ve `⁚` (`U+205A`) sözcük ayırıcısı.
 - **Renk Kodlu Biçimbirim (Morpheme) Çözümleme:**
   - `Kök` (`root`), `Zaman eki` (`tense`), `Kişi / İyelik / Hâl / Çoğul eki` (`person`) ve `Bildirme eki` (`copula`) hem Türkçe kaynak metinde hem de ZWJ korumalı Arap-Fars Çağatayca çıktıda eşzamanlı renklendirilir.
   - **Heceleri Sırala (`RTL / LTR` Ruby):** Arap harfli sözcüklerin üzerine sağdan sola hizalı hece okunuşu (`ñiz·di·kel`, `şı·yax`, `ñiz·li·hâ`, `dür·çük·ne`) ekler.
@@ -142,8 +142,8 @@ Ardından `onnxruntime-web/dist/ort-wasm-simd-threaded.wasm` dosyasını `public
 | Dil Çifti | Durum | Sözlük & Özellikler |
 | :--- | :---: | :--- |
 | **Türkçe → Çağatayca (`tr → chg`)** | **Hazır** | 10.489 madde, Karluk ses/biçim kuralları, renkli ek çözümleme |
-| **Türkçe → Osmanlıca (`tr → ota`)** | **Hazır** | 17.543 madde, Oğuz imlâsı, kalın/ince harf ayrımı, sağır kef (`ك / ڭ`) |
-| **Türkçe → Göktürkçe (`tr → otk`)** | **Hazır** | 1.690 madde, Orhun tamgaları (`U+10C00–U+10C48`), kalın/ince damga uyumu, `⁚` ayırıcı |
+| **Türkçe → Osmanlıca (`tr → ota`)** | **Hazır** | 17.542 madde, Oğuz imlâsı, kalın/ince harf ayrımı, sağır kef (`ك / ڭ`) |
+| **Türkçe → Göktürkçe (`tr → otk`)** | **Hazır** | 1.696 madde, Orhun tamgaları (`U+10C00–U+10C48`), kalın/ince damga uyumu, `⁚` ayırıcı |
 
 Yeni bir tarihî Türk yazı dili eklemek ister misiniz? Adım adım teknik kılavuz: **[`docs/ADDING-A-LANGUAGE.md`](./docs/ADDING-A-LANGUAGE.md)**
 
@@ -220,6 +220,12 @@ Bu sözlük ve çeviri motoru, yüzyıllar boyunca Çağatay Türkçesini yaşat
 | **Noto Sans Old Turkic** *(v2.004)* | Google / The Noto Project Authors | **SIL OFL 1.1** | 73/73 + `⁚` (`U+205A`) | [notofonts/old-turkic](https://github.com/notofonts/old-turkic) |
 | **Orkun** *(v1.000 — Regular & Bold)* | Emir Yasin Sarı & Erk Yurtsever | **SIL OFL 1.1** | 73/73 | [bitigchi/orkun](https://github.com/bitigchi/orkun) |
 | **Kylych** *(v1.000)* | Emir Yasin Sarı | **SIL OFL 1.1** | 73/73 | [bitigchi/kylych](https://github.com/bitigchi/kylych) |
+
+---
+
+## İlgili Projeler / Related Projects
+
+- **[`wwardaww/bitig`](https://github.com/wwardaww/bitig)** — Fiziksel klavyenizi bozmadan Linux (Pardus / Ubuntu / Debian), macOS ve Windows 10/11 üzerinde sistem genelinde Çağatayca (`چ`), Osmanlıca (`ع`) ve Göktürkçe (`𐱅`) yazmanızı sağlayan açık kaynaklı Rust Yazım Motoru (IME).
 
 ---
 
